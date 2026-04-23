@@ -1,0 +1,842 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Security & Purview Request Advisor - Executive Demo</title>
+<style>
+  :root{
+    --bg:#07111f;
+    --bg2:#0d1b2d;
+    --panel:rgba(14,24,42,.82);
+    --panel-strong:#10203a;
+    --card:rgba(255,255,255,.05);
+    --line:rgba(255,255,255,.12);
+    --text:#ecf4ff;
+    --muted:#aac2e6;
+    --blue:#4aa7ff;
+    --cyan:#5ee7df;
+    --gold:#ffcb6b;
+    --green:#67f0a8;
+    --red:#ff7f8a;
+    --purple:#b394ff;
+    --shadow:0 18px 60px rgba(0,0,0,.32);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:
+      radial-gradient(circle at 0% 0%, rgba(74,167,255,.18), transparent 34%),
+      radial-gradient(circle at 100% 0%, rgba(94,231,223,.16), transparent 28%),
+      linear-gradient(180deg,#06101d 0%,#091524 45%,#07111f 100%);
+      color:var(--text);font-family:Inter, Segoe UI, Arial, sans-serif;}
+  body{min-height:100vh}
+  .shell{max-width:1480px;margin:0 auto;padding:28px 24px 48px}
+  .hero{
+    position:relative; overflow:hidden; border:1px solid var(--line);
+    background:linear-gradient(135deg, rgba(20,40,69,.94), rgba(11,22,39,.95));
+    border-radius:30px; box-shadow:var(--shadow); padding:30px 30px 26px;
+  }
+  .hero::after{
+    content:""; position:absolute; inset:auto -120px -120px auto; width:340px; height:340px;
+    background:radial-gradient(circle, rgba(94,231,223,.25), transparent 65%);
+    pointer-events:none;
+  }
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:.82rem;color:var(--cyan);
+    letter-spacing:.02em}
+  h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.05;margin:16px 0 10px;max-width:980px}
+  .sub{max-width:980px;color:var(--muted);font-size:1.03rem;line-height:1.65}
+  .hero-grid{display:grid;grid-template-columns:1.2fr .85fr;gap:20px;margin-top:24px}
+  .hero-card,.mini-card,.panel,.result-card,.step-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .hero-card{padding:22px}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px}
+  .stat .num{font-size:1.6rem;font-weight:800}
+  .stat .lbl{color:var(--muted);font-size:.9rem;margin-top:6px}
+  .demo-list{display:grid;gap:12px}
+  .demo-item{display:flex;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .demo-item b{display:block;margin-bottom:4px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  button,.chip-select,.ghost-btn{
+    appearance:none;border:none;cursor:pointer;border-radius:14px;padding:12px 16px;
+    font-weight:700;font-size:.95rem;transition:.18s ease; color:#07111f;
+    background:linear-gradient(135deg,var(--cyan),var(--blue));
+    box-shadow:0 10px 24px rgba(74,167,255,.18);
+  }
+  button:hover,.ghost-btn:hover{transform:translateY(-1px);filter:saturate(1.05)}
+  .ghost-btn,.secondary{background:rgba(255,255,255,.06); color:var(--text); border:1px solid rgba(255,255,255,.12); box-shadow:none}
+  .warn{background:linear-gradient(135deg, var(--gold), #ff9d5c)}
+  .grid-main{display:grid;grid-template-columns:420px 1fr;gap:22px;margin-top:24px;align-items:start}
+  .panel{padding:20px}
+  .panel h2{margin:4px 0 14px;font-size:1.18rem}
+  .section-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);margin-bottom:10px}
+  .field{display:grid;gap:8px;margin-bottom:14px}
+  label{font-size:.92rem;font-weight:650}
+  input,select,textarea{
+    width:100%;background:rgba(255,255,255,.05);color:var(--text);
+    border:1px solid rgba(255,255,255,.11);border-radius:14px;padding:13px 14px;font:inherit;outline:none;
+  }
+  textarea{min-height:90px;resize:vertical}
+  input:focus,select:focus,textarea:focus{border-color:rgba(94,231,223,.6);box-shadow:0 0 0 3px rgba(94,231,223,.14)}
+  .seg{display:flex;flex-wrap:wrap;gap:8px}
+  .seg button{padding:10px 12px;border-radius:12px;font-weight:700}
+  .seg .on{background:linear-gradient(135deg,var(--green),var(--cyan));color:#052030}
+  .tag-wrap{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{
+    padding:9px 11px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+    color:var(--muted);font-size:.86rem;cursor:pointer;user-select:none
+  }
+  .tag.on{background:rgba(94,231,223,.16);border-color:rgba(94,231,223,.46);color:#eafcff}
+  .result-top{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;margin-bottom:18px}
+  .result-card{padding:20px}
+  .score{font-size:3rem;font-weight:850;line-height:1}
+  .muted{color:var(--muted)}
+  .bars{display:grid;gap:12px;margin-top:16px}
+  .bar{display:grid;gap:7px}
+  .barline{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .barline > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+  .tier{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:999px;font-weight:800}
+  .tier.low{background:rgba(103,240,168,.12);color:var(--green);border:1px solid rgba(103,240,168,.28)}
+  .tier.med{background:rgba(255,203,107,.12);color:var(--gold);border:1px solid rgba(255,203,107,.28)}
+  .tier.high{background:rgba(255,127,138,.12);color:var(--red);border:1px solid rgba(255,127,138,.28)}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);font-size:.84rem}
+  .accordion{display:grid;gap:14px}
+  details{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 0 8px;overflow:hidden
+  }
+  summary{
+    list-style:none;cursor:pointer;padding:16px 18px;font-weight:800;display:flex;justify-content:space-between;gap:16px;
+    align-items:center;background:rgba(255,255,255,.035)
+  }
+  summary::-webkit-details-marker{display:none}
+  .detail-body{padding:6px 18px 14px}
+  .module-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+  .module-name{font-size:1.08rem;font-weight:800}
+  .mod-badge{padding:8px 10px;border-radius:999px;font-size:.8rem;background:rgba(74,167,255,.16);border:1px solid rgba(74,167,255,.28)}
+  .why{padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:14px;line-height:1.6}
+  .step-list{display:grid;gap:10px}
+  .step-card{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:none}
+  .step-card b{display:block;margin-bottom:6px}
+  .step-card small{color:var(--muted);display:block;margin-top:7px;line-height:1.5}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .arch{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px
+  }
+  .arch .mini-card{padding:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .footnote{color:var(--muted);font-size:.82rem;line-height:1.6;margin-top:16px}
+  .leader-mode body{background:#fff}
+  .lead-banner{
+    display:none;margin-top:18px;padding:16px 18px;border-radius:18px;border:1px solid rgba(255,203,107,.28);
+    background:linear-gradient(90deg, rgba(255,203,107,.14), rgba(179,148,255,.14));
+    color:#fff5d8
+  }
+  .lead-on .lead-banner{display:block}
+  .timeline{display:grid;gap:10px}
+  .titem{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+  .titem:first-child{border-top:none}
+  .source-list{display:grid;gap:9px}
+  .source{
+    padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+    display:flex;justify-content:space-between;gap:12px;align-items:flex-start
+  }
+  .source a{color:var(--cyan);text-decoration:none}
+  .source a:hover{text-decoration:underline}
+  .empty{
+    min-height:300px;display:grid;place-items:center;text-align:center;color:var(--muted);
+    border:1px dashed rgba(255,255,255,.15);border-radius:22px;background:rgba(255,255,255,.03);padding:30px
+  }
+  .split-inline{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+  @media (max-width:1180px){
+    .grid-main,.hero-grid,.result-top,.arch,.twocol{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .hero-stats{grid-template-columns:1fr}
+    .shell{padding:16px}
+    .hero,.panel,.result-card{padding:18px}
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="appShell">
+  <section class="hero">
+    <span class="eyebrow">Executive demo • AI security + Purview + adjacent controls</span>
+    <h1>AI Security & Purview Request Advisor</h1>
+    <p class="sub">
+      A leadership-ready prototype for reviewing security requests, evaluating data risk and AI exposure, and returning a detailed
+      configuration plan across Microsoft Purview plus related controls such as Zscaler. This demo also includes an agent model that
+      can later connect to APIs for automated control assessment, evidence collection, and workflow orchestration.
+    </p>
+
+    <div class="hero-grid">
+      <div class="hero-card">
+        <div class="section-label">What this demo shows</div>
+        <div class="hero-stats">
+          <div class="stat"><div class="num">1</div><div class="lbl">Unified intake for standard data security and AI security requests</div></div>
+          <div class="stat"><div class="num">2</div><div class="lbl">Security posture scoring with control recommendations and dependencies</div></div>
+          <div class="stat"><div class="num">3</div><div class="lbl">Step-by-step guidance for Purview, audit, labeling, DLP, DSPM for AI, and Zscaler</div></div>
+        </div>
+        <div class="toolbar">
+          <button id="loadDemoBtn">Load leadership demo</button>
+          <button class="secondary" id="togglePresenterBtn">Toggle presenter mode</button>
+          <button class="secondary" id="openArchitectureBtn">Show agent architecture</button>
+        </div>
+        <div class="lead-banner" id="leadBanner">
+          Presenter mode is on. The interface emphasizes executive outcomes, rollout phases, and cross-platform dependencies for leadership storytelling.
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="section-label">Demo scenarios</div>
+        <div class="demo-list">
+          <div class="demo-item"><div>🧠</div><div><b>Secure AI request</b> User wants to allow internal use of Copilot and third-party generative AI while preventing oversharing of sensitive data.</div></div>
+          <div class="demo-item"><div>🔐</div><div><b>Regulated data request</b> Team needs DLP, labels, endpoint controls, and audit visibility for financial, HR, or customer data.</div></div>
+          <div class="demo-item"><div>🌐</div><div><b>Cross-platform request</b> Request requires Purview plus Zscaler controls for web traffic, sanctioned SaaS, browser-based upload control, and AI site governance.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid-main">
+    <aside class="panel">
+      <div class="split-inline">
+        <div>
+          <div class="section-label">Request intake</div>
+          <h2>Assessment wizard</h2>
+        </div>
+        <button class="secondary" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="field">
+        <label for="requestTitle">Request title</label>
+        <input id="requestTitle" placeholder="Secure Microsoft 365 Copilot and approved AI tools for HR and Finance" />
+      </div>
+
+      <div class="field">
+        <label for="requestType">Request type</label>
+        <select id="requestType">
+          <option value="ai-security">Secure AI request</option>
+          <option value="data-protection">Data security / compliance request</option>
+          <option value="hybrid">Hybrid request</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Business objective</label>
+        <div class="seg" id="objectiveSeg">
+          <button data-val="enable" class="on">Enable safely</button>
+          <button data-val="restrict">Restrict risk</button>
+          <button data-val="monitor">Improve monitoring</button>
+          <button data-val="govern">Strengthen governance</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="businessArea">Primary business area</label>
+        <select id="businessArea">
+          <option>Finance</option>
+          <option>HR</option>
+          <option>Legal</option>
+          <option>Operations</option>
+          <option>Sales</option>
+          <option>Engineering</option>
+          <option>Executive / Board</option>
+          <option>Enterprise-wide</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Data involved</label>
+        <div class="tag-wrap" id="dataTags">
+          <span class="tag on">PII</span>
+          <span class="tag">PCI</span>
+          <span class="tag">PHI</span>
+          <span class="tag">Financial records</span>
+          <span class="tag">Confidential documents</span>
+          <span class="tag">Source code</span>
+          <span class="tag">Contracts</span>
+          <span class="tag">Customer records</span>
+          <span class="tag">Prompt / AI interactions</span>
+          <span class="tag">Internal meeting content</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Environment in scope</label>
+        <div class="tag-wrap" id="envTags">
+          <span class="tag on">Microsoft 365</span>
+          <span class="tag on">Endpoints</span>
+          <span class="tag">Teams</span>
+          <span class="tag">Exchange</span>
+          <span class="tag">SharePoint / OneDrive</span>
+          <span class="tag on">Web / SaaS traffic</span>
+          <span class="tag">Azure AI / AI Foundry</span>
+          <span class="tag">Third-party AI sites</span>
+          <span class="tag">Sanctioned SaaS apps</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Primary risk factors</label>
+        <div class="tag-wrap" id="riskTags">
+          <span class="tag on">Oversharing</span>
+          <span class="tag on">Exfiltration</span>
+          <span class="tag">Mislabeling</span>
+          <span class="tag on">Unmanaged AI use</span>
+          <span class="tag">Data residency</span>
+          <span class="tag">Retention gaps</span>
+          <span class="tag">Lack of auditability</span>
+          <span class="tag">Third-party SaaS sprawl</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="maturity">Current control maturity</label>
+        <select id="maturity">
+          <option value="1">Foundational / minimal controls</option>
+          <option value="2" selected>Partial controls</option>
+          <option value="3">Maturing controls</option>
+          <option value="4">Well-established controls</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="narrative">Describe the request</label>
+        <textarea id="narrative" placeholder="Example: We want to roll out Microsoft 365 Copilot and selected AI websites while preventing users from pasting regulated data into external tools. Leadership also wants audit visibility, data classification, endpoint protections, and guidance on whether Zscaler should be part of the design."></textarea>
+      </div>
+
+      <div class="toolbar">
+        <button id="runAssessmentBtn">Generate assessment</button>
+        <button class="secondary" id="loadAiScenarioBtn">Load AI scenario</button>
+        <button class="secondary" id="loadComplianceScenarioBtn">Load compliance scenario</button>
+      </div>
+
+      <div class="footnote">
+        Demo logic is mapped to current official Microsoft Learn and Zscaler Help guidance. The prototype is intentionally designed as a single-page HTML experience for executive review and solution walkthroughs.
+      </div>
+    </aside>
+
+    <main>
+      <div id="resultsArea" class="empty">
+        <div>
+          <h2 style="margin:0 0 10px">No assessment yet</h2>
+          <div>Complete the intake form or load a demo scenario, then select <b>Generate assessment</b>.</div>
+        </div>
+      </div>
+
+      <div id="architectureArea" style="display:none; margin-top:22px" class="panel">
+        <div class="section-label">Future-state agent design</div>
+        <h2>API-connected architecture</h2>
+        <p class="muted" style="line-height:1.7;max-width:1100px">
+          In production, this experience can operate as an orchestration agent: intake request, enrich with telemetry, call policy and inventory APIs, determine required controls,
+          and return a controlled implementation plan with owner assignments, evidence, and change windows.
+        </p>
+        <div class="arch">
+          <div class="mini-card"><b>1. Intake layer</b><br><span class="muted">Form, ServiceNow request, Teams app, or Slack workflow captures request details and business intent.</span></div>
+          <div class="mini-card"><b>2. Enrichment layer</b><br><span class="muted">Pulls tenant configuration, Purview posture, Zscaler posture, app inventory, audit status, licensing, and data classification signals.</span></div>
+          <div class="mini-card"><b>3. Decision engine</b><br><span class="muted">Applies policy logic for AI risk, DLP scope, labels, retention, audit, endpoint coverage, and network controls.</span></div>
+          <div class="mini-card"><b>4. Action layer</b><br><span class="muted">Creates recommendation package, change record, implementation tasks, and optionally pushes approved changes via APIs.</span></div>
+        </div>
+        <div class="timeline" style="margin-top:16px">
+          <div class="titem"><b>API targets</b><div class="muted">Microsoft Graph / Purview APIs, Microsoft 365 admin endpoints, Zscaler admin APIs, CMDB, ticketing, and identity sources.</div></div>
+          <div class="titem"><b>Guardrails</b><div class="muted">Human approval before production changes, policy versioning, role-based access, evidence capture, and rollback steps.</div></div>
+          <div class="titem"><b>Leadership value</b><div class="muted">Faster request review, consistent control design, repeatable implementation plans, and clearer ownership across security, compliance, and operations teams.</div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const sourceRefs = [
+  {title:"Create and deploy a data loss prevention policy", vendor:"Microsoft Learn", date:"Aug 21, 2025", url:"https://learn.microsoft.com/en-us/purview/dlp-create-deploy-policy"},
+  {title:"Using Endpoint DLP", vendor:"Microsoft Learn", date:"Mar 31, 2025", url:"https://learn.microsoft.com/en-us/purview/endpoint-dlp-using"},
+  {title:"Learn about Endpoint data loss prevention", vendor:"Microsoft Learn", date:"Apr 7, 2026", url:"https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about"},
+  {title:"Get started with endpoint data loss prevention", vendor:"Microsoft Learn", date:"Current article", url:"https://learn.microsoft.com/en-us/purview/endpoint-dlp-getting-started"},
+  {title:"Learn about Data Security Posture Management for AI", vendor:"Microsoft Learn", date:"Dec 15, 2025", url:"https://learn.microsoft.com/en-us/purview/dspm-for-ai"},
+  {title:"Considerations for DSPM for AI", vendor:"Microsoft Learn", date:"Mar 16, 2026", url:"https://learn.microsoft.com/en-us/purview/dspm-for-ai-considerations"},
+  {title:"Microsoft Purview data security and compliance protections for AI", vendor:"Microsoft Learn", date:"Dec 15, 2025", url:"https://learn.microsoft.com/en-us/purview/ai-microsoft-purview"},
+  {title:"Supported AI sites by Microsoft Purview", vendor:"Microsoft Learn", date:"Feb 27, 2026", url:"https://learn.microsoft.com/en-us/purview/ai-microsoft-purview-supported-sites"},
+  {title:"Learn about auditing solutions in Microsoft Purview", vendor:"Microsoft Learn", date:"Current article", url:"https://learn.microsoft.com/en-us/purview/audit-solutions-overview"},
+  {title:"What’s new in Microsoft Purview", vendor:"Microsoft Learn", date:"Current article", url:"https://learn.microsoft.com/en-us/purview/whats-new"},
+  {title:"SaaS Security Deployment and Operations Guide", vendor:"Zscaler Help", date:"Current article", url:"https://help.zscaler.com/zscaler-deployments-operations/saas-security-api-deployment-and-operations-guide"},
+  {title:"SaaS Security API Policies", vendor:"Zscaler Help", date:"Current article", url:"https://help.zscaler.com/zia/policies/saas-security-api/saas-security-api-policies"},
+  {title:"About SaaS Application Tenants", vendor:"Zscaler Help", date:"Current article", url:"https://help.zscaler.com/zia/about-saas-application-tenants"},
+  {title:"About SaaS Security Scan Configuration", vendor:"Zscaler Help", date:"Current article", url:"https://help.zscaler.com/zia/about-saas-security-scan-configuration"},
+  {title:"Configuring SaaS Security Scan Schedules", vendor:"Zscaler Help", date:"Current article", url:"https://help.zscaler.com/zia/configuring-saas-security-scan-schedules"}
+];
+
+const state = {
+  presenter:false
+};
+
+function toggleTag(el){ el.classList.toggle('on'); }
+document.querySelectorAll('.tag').forEach(t=>t.addEventListener('click',()=>toggleTag(t)));
+
+const objectiveButtons = [...document.querySelectorAll('#objectiveSeg button')];
+objectiveButtons.forEach(btn=>btn.addEventListener('click',()=>{
+  objectiveButtons.forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}));
+
+document.getElementById('togglePresenterBtn').addEventListener('click', ()=>{
+  state.presenter = !state.presenter;
+  document.getElementById('appShell').classList.toggle('lead-on', state.presenter);
+});
+
+document.getElementById('openArchitectureBtn').addEventListener('click', ()=>{
+  const el = document.getElementById('architectureArea');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  el.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+document.getElementById('resetBtn').addEventListener('click', resetForm);
+document.getElementById('loadDemoBtn').addEventListener('click', loadLeadershipDemo);
+document.getElementById('loadAiScenarioBtn').addEventListener('click', loadLeadershipDemo);
+document.getElementById('loadComplianceScenarioBtn').addEventListener('click', loadComplianceDemo);
+document.getElementById('runAssessmentBtn').addEventListener('click', runAssessment);
+
+function activeText(containerId){
+  return [...document.querySelectorAll(`#${containerId} .tag.on`)].map(el=>el.textContent.trim());
+}
+function activeObjective(){
+  const found = document.querySelector('#objectiveSeg button.on');
+  return found ? found.dataset.val : 'enable';
+}
+function setTags(containerId, names){
+  document.querySelectorAll(`#${containerId} .tag`).forEach(tag=>{
+    tag.classList.toggle('on', names.includes(tag.textContent.trim()));
+  });
+}
+function resetForm(){
+  document.getElementById('requestTitle').value = '';
+  document.getElementById('requestType').value = 'ai-security';
+  document.getElementById('businessArea').value = 'Finance';
+  document.getElementById('maturity').value = '2';
+  document.getElementById('narrative').value = '';
+  objectiveButtons.forEach(b=>b.classList.remove('on'));
+  objectiveButtons[0].classList.add('on');
+  setTags('dataTags', ['PII']);
+  setTags('envTags', ['Microsoft 365', 'Endpoints', 'Web / SaaS traffic']);
+  setTags('riskTags', ['Oversharing', 'Exfiltration', 'Unmanaged AI use']);
+  document.getElementById('resultsArea').className = 'empty';
+  document.getElementById('resultsArea').innerHTML = `<div><h2 style="margin:0 0 10px">No assessment yet</h2><div>Complete the intake form or load a demo scenario, then select <b>Generate assessment</b>.</div></div>`;
+}
+function loadLeadershipDemo(){
+  document.getElementById('requestTitle').value = 'Secure AI use for Copilot and approved generative AI tools';
+  document.getElementById('requestType').value = 'hybrid';
+  document.getElementById('businessArea').value = 'Enterprise-wide';
+  document.getElementById('maturity').value = '2';
+  document.getElementById('narrative').value = 'We want to roll out Microsoft 365 Copilot and selected AI websites while preventing users from pasting or uploading sensitive data into external tools. We need detailed guidance on Purview configuration, AI monitoring, endpoint protection, audit visibility, and whether Zscaler should be used for web and SaaS control.';
+  objectiveButtons.forEach(b=>b.classList.remove('on'));
+  document.querySelector('#objectiveSeg button[data-val="enable"]').classList.add('on');
+  setTags('dataTags', ['PII','Financial records','Confidential documents','Customer records','Prompt / AI interactions','Internal meeting content']);
+  setTags('envTags', ['Microsoft 365','Endpoints','Teams','Exchange','SharePoint / OneDrive','Web / SaaS traffic','Third-party AI sites','Sanctioned SaaS apps']);
+  setTags('riskTags', ['Oversharing','Exfiltration','Unmanaged AI use','Lack of auditability','Third-party SaaS sprawl']);
+}
+function loadComplianceDemo(){
+  document.getElementById('requestTitle').value = 'Protect regulated documents across email, SharePoint, Teams, and endpoints';
+  document.getElementById('requestType').value = 'data-protection';
+  document.getElementById('businessArea').value = 'Legal';
+  document.getElementById('maturity').value = '1';
+  document.getElementById('narrative').value = 'We need to classify and protect legal and financial documents, enforce DLP across Microsoft 365 and endpoints, enable audit, and retain records with exceptions. We also want to know if SaaS scanning or web upload controls are needed.';
+  objectiveButtons.forEach(b=>b.classList.remove('on'));
+  document.querySelector('#objectiveSeg button[data-val="govern"]').classList.add('on');
+  setTags('dataTags', ['PII','Financial records','Confidential documents','Contracts','Customer records']);
+  setTags('envTags', ['Microsoft 365','Endpoints','Exchange','SharePoint / OneDrive','Web / SaaS traffic','Sanctioned SaaS apps']);
+  setTags('riskTags', ['Exfiltration','Mislabeling','Retention gaps','Lack of auditability']);
+}
+function clamp(v,min,max){ return Math.max(min, Math.min(max,v)); }
+
+function runAssessment(){
+  const req = {
+    title: document.getElementById('requestTitle').value.trim() || 'Security request',
+    type: document.getElementById('requestType').value,
+    objective: activeObjective(),
+    area: document.getElementById('businessArea').value,
+    data: activeText('dataTags'),
+    env: activeText('envTags'),
+    risks: activeText('riskTags'),
+    maturity: Number(document.getElementById('maturity').value),
+    narrative: document.getElementById('narrative').value.trim()
+  };
+
+  let riskScore = 36;
+  if(req.type !== 'data-protection') riskScore += 10;
+  if(req.data.includes('PII')) riskScore += 8;
+  if(req.data.includes('PHI')) riskScore += 11;
+  if(req.data.includes('PCI')) riskScore += 10;
+  if(req.data.includes('Financial records')) riskScore += 8;
+  if(req.data.includes('Prompt / AI interactions')) riskScore += 6;
+  if(req.risks.includes('Oversharing')) riskScore += 8;
+  if(req.risks.includes('Exfiltration')) riskScore += 10;
+  if(req.risks.includes('Unmanaged AI use')) riskScore += 10;
+  if(req.risks.includes('Lack of auditability')) riskScore += 7;
+  if(req.env.includes('Third-party AI sites')) riskScore += 8;
+  if(req.env.includes('Web / SaaS traffic')) riskScore += 5;
+  if(req.env.includes('Endpoints')) riskScore += 5;
+  riskScore += (4 - req.maturity) * 7;
+  riskScore = clamp(riskScore, 12, 98);
+
+  const dataSensitivity = clamp(Math.round(
+    40 +
+    req.data.length * 5 +
+    (req.data.includes('PII') ? 8 : 0) +
+    (req.data.includes('PHI') ? 12 : 0) +
+    (req.data.includes('PCI') ? 10 : 0) +
+    (req.data.includes('Confidential documents') ? 6 : 0)
+  ), 18, 96);
+
+  const aiExposure = clamp(Math.round(
+    (req.type === 'data-protection' ? 25 : 58) +
+    (req.env.includes('Third-party AI sites') ? 16 : 0) +
+    (req.data.includes('Prompt / AI interactions') ? 12 : 0) +
+    (req.risks.includes('Unmanaged AI use') ? 12 : 0) -
+    (req.maturity * 3)
+  ), 8, 97);
+
+  const operationalComplexity = clamp(Math.round(
+    30 + req.env.length * 5 + req.risks.length * 4 + ((req.type === 'hybrid') ? 12 : 0) + ((req.area === 'Enterprise-wide') ? 10 : 0)
+  ), 15, 96);
+
+  const overallTier = riskScore >= 75 ? 'high' : riskScore >= 52 ? 'med' : 'low';
+  const controls = buildControls(req, {riskScore, dataSensitivity, aiExposure, operationalComplexity});
+  renderResults(req, {riskScore, dataSensitivity, aiExposure, operationalComplexity, overallTier}, controls);
+}
+
+function buildControls(req, scores){
+  const recs = [];
+  const add = r => recs.push(r);
+
+  add({
+    name:'Microsoft Purview Audit',
+    badge:'Foundational',
+    fit: 'Required',
+    why:`Enable and validate auditing first so the organization has visibility into user and admin activity, including AI-related investigations and supporting evidence for later rollout and tuning.`,
+    steps:[
+      ['Confirm audit collection is enabled', 'Open the Microsoft Purview portal and verify auditing is turned on before expecting usable investigation data. Where Audit Premium is licensed, confirm premium events and retention expectations are understood.'],
+      ['Assign the right admin roles', 'Grant the least-privileged roles required for audit search, investigation, and policy administration so implementation teams can complete setup without broad tenant rights.'],
+      ['Define audit use cases', 'Document the searches leadership expects, such as Copilot interactions, sensitive data movement, suspicious sharing, policy match events, and admin changes.'],
+      ['Create retention approach', 'Decide whether default audit retention is sufficient or whether custom audit retention policies are needed for higher-risk workloads and longer investigations.'],
+      ['Operationalize reviews', 'Set a regular cadence for reviewing AI activity, DLP events, and policy changes, and identify the team accountable for triage and escalation.']
+    ],
+    owner:'Owner',
+    product:'Purview'
+  });
+
+  if(req.type !== 'data-protection' || scores.aiExposure > 45){
+    add({
+      name:'Microsoft Purview DSPM for AI',
+      badge:'AI posture',
+      fit:'Strongly recommended',
+      why:`This request includes AI enablement or AI risk. DSPM for AI is the most direct Purview capability for discovering AI use, understanding where sensitive data may be exposed, and applying policies and reports centered on copilots, agents, and supported AI apps.`,
+      steps:[
+        ['Open DSPM for AI and complete first-run setup', 'In Purview, review prerequisites, allow the initial setup tasks to complete, and expect a delay before meaningful tenant data appears in dashboards and reports.'],
+        ['Confirm supported AI surfaces', 'Map the AI tools in scope to supported Microsoft and third-party AI sites, then note any gaps that require compensating controls or external enforcement.'],
+        ['Turn on AI-relevant collection and reporting', 'Use the preconfigured reports and policy options to capture interactions where available, especially for Copilot experiences and supported AI sites.'],
+        ['Review activity explorer and posture insights', 'Use DSPM for AI and Purview activity views to identify oversharing patterns, sensitive data exposure, and interaction trends before enforcing stricter policies.'],
+        ['Create governance thresholds', 'Define when AI use is allowed, monitored, warned, or blocked, and tie those thresholds to data types, user populations, and managed versus unmanaged apps.']
+      ],
+      owner:'Owner',
+      product:'Purview'
+    });
+  }
+
+  add({
+    name:'Sensitivity labels and publishing',
+    badge:'Data classification',
+    fit: 'Recommended',
+    why:`Classification should anchor the design. Labels help drive user awareness, protection behavior, downstream policy decisions, and more predictable handling of confidential content in Microsoft 365 and AI-enabled workflows.`,
+    steps:[
+      ['Design the label taxonomy', 'Create a practical label set such as Public, General, Confidential, Highly Confidential, and add business-specific sublabels only where the operating model truly needs them.'],
+      ['Configure protection settings', 'For the higher labels, configure encryption and access restrictions as appropriate, and decide whether containers or files need different behavior.'],
+      ['Publish labels to the right users', 'Create and assign label policies so users and apps in scope can actually see and use the labels. Labels that are not published will not drive adoption.'],
+      ['Plan auto-labeling where justified', 'For sensitive information types or repeatable high-risk content, use auto-labeling carefully and test on a narrow scope before broad rollout.'],
+      ['Train users and reviewers', 'Provide examples showing when to apply each label and how labels interact with DLP, sharing, Copilot access patterns, and downstream retention.']
+    ],
+    owner:'Owner',
+    product:'Purview'
+  });
+
+  add({
+    name:'Microsoft Purview Data Loss Prevention',
+    badge:'Core protection',
+    fit:'Required',
+    why:`The request explicitly involves exfiltration prevention, oversharing control, or regulated data protection. DLP is the core control for Microsoft 365 content and should be designed around specific scenarios rather than turned on broadly without tuning.`,
+    steps:[
+      ['Write a policy intent statement', 'Before creating a policy, define exactly what should happen for each scenario, such as allow internal sharing, warn on external sharing, or block uploads containing sensitive data.'],
+      ['Create a scoped policy', 'In Purview Data Loss Prevention, create a new policy with only the locations needed for the scenario such as Exchange, Teams, SharePoint, OneDrive, or Devices.'],
+      ['Use sensitive information types or labels', 'Tie policy conditions to built-in or custom sensitive information types, sensitivity labels, trainable classifiers where appropriate, and user or group scoping.'],
+      ['Configure actions and user notifications', 'Decide when to audit only, show policy tips, require justification, block with override, or hard block. Keep the behavior consistent with the business objective.'],
+      ['Pilot, tune, then expand', 'Start with a limited set of users or one business process, validate false positives and operational burden, then broaden the policy only after evidence supports it.']
+    ],
+    owner:'Owner',
+    product:'Purview'
+  });
+
+  if(req.env.includes('Endpoints') || req.risks.includes('Exfiltration')){
+    add({
+      name:'Endpoint DLP',
+      badge:'Device enforcement',
+      fit:'Required',
+      why:`Because endpoints are in scope and the request includes exfiltration risk, device-level controls are needed for copy, print, USB, browser upload, and application interaction scenarios that traditional cloud-only DLP does not cover.`,
+      steps:[
+        ['Confirm endpoint prerequisites', 'Verify supported Windows and macOS coverage, device onboarding, tenant prerequisites, and the relationship with Microsoft Defender for Endpoint or supported onboarding methods.'],
+        ['Configure endpoint settings first', 'In Purview DLP settings, review endpoint-specific configuration such as browser and domain restrictions, service domain groups, and device control behaviors.'],
+        ['Create device-scoped DLP policy', 'Build a policy scoped to Devices for the specific actions you want to control, such as copy to removable media, print, clipboard, or browser upload to risky destinations.'],
+        ['Tune user messaging', 'Customize user notifications and policy tips so they explain the reason for the block or warning without confusing the user or revealing more than necessary.'],
+        ['Validate on representative workflows', 'Test real business actions like saving to USB, uploading to AI sites, or pasting into browsers, and confirm the policy behavior matches operational expectations.']
+      ],
+      owner:'Owner then Contributor',
+      product:'Purview'
+    });
+  }
+
+  add({
+    name:'Retention policies and labels',
+    badge:'Lifecycle',
+    fit:'Recommended',
+    why:`Where the request includes legal, HR, records, or investigation concerns, the design should include retention so protected content is preserved for the required period and exceptions are handled consistently.`,
+    steps:[
+      ['Separate broad retention from exceptions', 'Use retention policies for large populations of content and retention labels where business or regulatory exceptions need more granular handling.'],
+      ['Create policies in Data Lifecycle Management', 'Use the Purview Data Lifecycle Management solution to create retention policies with the correct locations and scope.'],
+      ['Choose static or adaptive scope carefully', 'Use broader scope types when the operating model is stable and adaptive approaches when location targeting needs to follow business attributes.'],
+      ['Document deletion behavior', 'Clarify whether content is retained only, retained then deleted, or deleted after a period, and explain preservation behavior to records and legal stakeholders.'],
+      ['Test interaction with labels and DLP', 'Confirm that retention, labeling, and DLP together produce the intended result and do not create unplanned end-user confusion or exceptions.']
+    ],
+    owner:'Owner',
+    product:'Purview'
+  });
+
+  if(scores.aiExposure >= 50 || req.env.includes('Web / SaaS traffic') || req.env.includes('Third-party AI sites')){
+    add({
+      name:'Zscaler Internet / web control',
+      badge:'Adjacency decision',
+      fit:'Recommended when controlling browser-based AI or web uploads',
+      why:`Purview can govern Microsoft 365 and supported AI controls well, but browser-based AI use and broader web traffic often need an enforcement point outside Microsoft 365. This is where Zscaler can materially strengthen the design.`,
+      steps:[
+        ['Identify the enforcement gap', 'List the AI sites, upload paths, browser sessions, and unmanaged web workflows that Purview alone does not fully control.'],
+        ['Decide on policy posture by site class', 'Group destinations into approved, monitored, warned, and blocked categories so the organization can differentiate sanctioned AI from prohibited AI.'],
+        ['Map Zscaler control type', 'For browser uploads and web traffic, use Zscaler internet and DLP capabilities; for sanctioned SaaS data-at-rest review, use SaaS Security API scanning and policying.'],
+        ['Create tenant and app inventory', 'Authorize sanctioned SaaS application tenants in Zscaler where data-at-rest scanning is needed, and define which apps and tenants should be scanned.'],
+        ['Set operational ownership', 'Clarify whether the network security team, cloud security team, or data protection team owns policy updates, exceptions, and incident response for these controls.']
+      ],
+      owner:'Owner',
+      product:'Zscaler'
+    });
+  }
+
+  if(req.env.includes('Sanctioned SaaS apps') || req.risks.includes('Third-party SaaS sprawl')){
+    add({
+      name:'Zscaler SaaS Security API',
+      badge:'SaaS data-at-rest',
+      fit:'Use when sanctioned SaaS apps must be scanned and governed',
+      why:`If the request includes sanctioned SaaS platforms beyond Microsoft 365, Zscaler SaaS Security API adds out-of-band scanning, DLP policying, and data-at-rest visibility for connected app tenants.`,
+      steps:[
+        ['Authorize SaaS app tenants', 'Register and authorize the sanctioned SaaS tenants that need visibility and scanning so Zscaler can inspect the app content at rest.'],
+        ['Define DLP and malware policy rules', 'Create SaaS Security API policy rules aligned to the same sensitive data definitions and severity logic used in the broader security design.'],
+        ['Create scan schedules', 'After policies are ready, define scan schedules so content is actually inspected and the cadence aligns to business risk and operational cost.'],
+        ['Review findings and tune scope', 'Use initial scan results to identify overshared content, externally exposed files, risky collaboration patterns, or overbroad policy conditions.'],
+        ['Integrate with incident flow', 'Route significant findings into the security operations or governance workflow so remediation is not isolated inside the tool.']
+      ],
+      owner:'Owner then Contributor',
+      product:'Zscaler'
+    });
+  }
+
+  if(scores.riskScore > 70){
+    add({
+      name:'Implementation sequencing',
+      badge:'Rollout plan',
+      fit:'Critical',
+      why:`This request has enough complexity and risk that sequencing matters as much as the controls themselves.`,
+      steps:[
+        ['Phase 1: Visibility', 'Audit, DSPM for AI where applicable, and baseline reporting come first so the team sees current behavior before enforcing too aggressively.'],
+        ['Phase 2: Classification', 'Sensitivity labels and data definitions should be stabilized before scaling DLP logic across too many workloads.'],
+        ['Phase 3: Enforcement', 'Introduce DLP and Endpoint DLP in pilot mode, move from audit to warnings, then to justified overrides or blocks where evidence supports it.'],
+        ['Phase 4: Adjacent controls', 'Add Zscaler web and SaaS controls where browser or third-party SaaS exposure remains outside the direct reach of Microsoft controls.'],
+        ['Phase 5: Governance and sustainment', 'Finalize ownership, exception handling, documentation, metrics, periodic review, and API-driven automation opportunities.']
+      ],
+      owner:'Owner',
+      product:'Program'
+    });
+  }
+
+  return recs;
+}
+
+function renderResults(req, scores, controls){
+  const summary = buildSummary(req, scores, controls);
+  const resultsArea = document.getElementById('resultsArea');
+  resultsArea.className = '';
+  resultsArea.innerHTML = `
+    <div class="result-top">
+      <div class="result-card">
+        <div class="section-label">Assessment summary</div>
+        <div style="display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:4px 0 6px">${escapeHtml(req.title)}</h2>
+            <div class="muted" style="line-height:1.7">${escapeHtml(summary.executive)}</div>
+            <div class="pill-row">
+              <span class="pill">${escapeHtml(req.type)}</span>
+              <span class="pill">${escapeHtml(req.area)}</span>
+              <span class="pill">Objective: ${escapeHtml(req.objective)}</span>
+              <span class="pill">Maturity: ${req.maturity}/4</span>
+            </div>
+          </div>
+          <div class="tier ${scores.overallTier}">
+            ${scores.overallTier === 'high' ? 'High posture risk' : scores.overallTier === 'med' ? 'Moderate posture risk' : 'Lower posture risk'}
+          </div>
+        </div>
+
+        <div class="bars">
+          ${barHtml('Overall risk', scores.riskScore)}
+          ${barHtml('Data sensitivity', scores.dataSensitivity)}
+          ${barHtml('AI exposure', scores.aiExposure)}
+          ${barHtml('Operational complexity', scores.operationalComplexity)}
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="section-label">Leadership view</div>
+        <div class="score">${scores.riskScore}</div>
+        <div class="muted" style="margin-top:8px;line-height:1.7">${escapeHtml(summary.leadership)}</div>
+        <div class="why" style="margin-top:16px">
+          <b>Recommended control family mix</b><br>
+          ${escapeHtml(summary.mix)}
+        </div>
+        <div class="footnote">
+          Owner / Contributor labels can be applied to the rollout tasks if you later want this demo extended into a sprint-ready plan.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <details open>
+        <summary><span>Why this recommendation set was chosen</span><span>Open</span></summary>
+        <div class="detail-body">
+          <div class="twocol">
+            <div class="why">
+              <b>Detected primary concerns</b><br>
+              ${summary.concerns.map(x=>`• ${escapeHtml(x)}`).join('<br>')}
+            </div>
+            <div class="why">
+              <b>Decision notes</b><br>
+              ${summary.notes.map(x=>`• ${escapeHtml(x)}`).join('<br>')}
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details open>
+        <summary><span>Detailed configuration guidance</span><span>${controls.length} modules</span></summary>
+        <div class="detail-body">
+          ${controls.map(control => `
+            <div class="result-card" style="margin-bottom:14px;box-shadow:none;background:rgba(255,255,255,.03)">
+              <div class="module-head">
+                <div>
+                  <div class="module-name">${escapeHtml(control.name)}</div>
+                  <div class="muted">${escapeHtml(control.why)}</div>
+                </div>
+                <div class="mod-badge">${escapeHtml(control.product)} • ${escapeHtml(control.fit)}</div>
+              </div>
+              <div class="pill-row" style="margin-top:0;margin-bottom:10px">
+                <span class="pill">Suggested owner: ${escapeHtml(control.owner)}</span>
+                <span class="pill">${escapeHtml(control.badge)}</span>
+              </div>
+              <div class="step-list">
+                ${control.steps.map((s,i)=>`
+                  <div class="step-card">
+                    <b>Step ${i+1}. ${escapeHtml(s[0])}</b>
+                    <div>${escapeHtml(s[1])}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </details>
+
+      <details>
+        <summary><span>Suggested rollout flow</span><span>Phased</span></summary>
+        <div class="detail-body">
+          <div class="timeline">
+            ${summary.rollout.map(item=>`
+              <div class="titem"><b>${escapeHtml(item[0])}</b><div class="muted">${escapeHtml(item[1])}</div></div>
+            `).join('')}
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary><span>Reference basis for this demo</span><span>Official docs</span></summary>
+        <div class="detail-body">
+          <div class="source-list">
+            ${sourceRefs.map(s=>`
+              <div class="source">
+                <div>
+                  <b>${escapeHtml(s.title)}</b><br>
+                  <span class="muted">${escapeHtml(s.vendor)} • ${escapeHtml(s.date)}</span>
+                </div>
+                <a href="${s.url}" target="_blank" rel="noopener">Open source</a>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </details>
+    </div>
+  `;
+}
+
+function buildSummary(req, scores, controls){
+  const concerns = [];
+  if(req.risks.includes('Oversharing')) concerns.push('Users may expose sensitive content through prompts, sharing actions, or AI-generated workflows.');
+  if(req.risks.includes('Exfiltration')) concerns.push('Data movement risk exists across Microsoft 365, endpoints, browsers, or third-party services.');
+  if(req.risks.includes('Unmanaged AI use')) concerns.push('AI adoption is likely to outpace governance unless approved and unapproved experiences are clearly separated.');
+  if(req.risks.includes('Lack of auditability')) concerns.push('Leadership expects evidence, investigation capability, and explainable enforcement decisions.');
+  if(req.risks.includes('Retention gaps')) concerns.push('Lifecycle and records expectations may not yet be aligned with active protection controls.');
+
+  const notes = [];
+  notes.push(req.type === 'hybrid' ? 'Hybrid request type triggered both data protection and AI-specific recommendations.' : 'Recommendations were aligned to the selected request type and observed risk factors.');
+  if(req.env.includes('Endpoints')) notes.push('Endpoint scope added device-level enforcement and testing considerations.');
+  if(req.env.includes('Web / SaaS traffic') || req.env.includes('Third-party AI sites')) notes.push('Web and browser-based usage created a likely need for adjacent controls beyond Microsoft 365.');
+  if(req.data.includes('Prompt / AI interactions')) notes.push('Prompt and AI interaction content increased the need for AI-specific audit and posture capabilities.');
+  if(req.maturity <= 2) notes.push('Lower current maturity increased the emphasis on phased rollout and foundational controls first.');
+
+  const executive = `This request should be handled as a ${scores.overallTier === 'high' ? 'high-priority' : 'structured'} security design exercise. The recommended pattern is to start with visibility and classification, then implement tuned DLP and endpoint controls, and finally add adjacent web or SaaS controls where browser-based AI and third-party exposure remain outside direct Microsoft enforcement.`;
+  const leadership = `The platform mix should not be positioned as “Purview or Zscaler.” For this scenario, Purview is the primary governance and data protection plane, while Zscaler becomes valuable when leadership wants stronger browser, web, or sanctioned SaaS enforcement beyond Microsoft-native workloads.`;
+  const mix = controls.map(c=>c.name).slice(0,6).join(' • ');
+  const rollout = [
+    ['Phase 1: Baseline visibility', 'Enable and validate audit, confirm ownership, and establish the evidence and metrics leadership will expect.'],
+    ['Phase 2: Classification and governance', 'Finalize sensitivity labels, data definitions, AI usage categories, and supported versus unsupported destinations.'],
+    ['Phase 3: Controlled pilot', 'Deploy DLP and Endpoint DLP in a limited pilot, using audit-first or warn-first modes and real user workflows.'],
+    ['Phase 4: Cross-platform enforcement', 'Where Microsoft-native coverage is insufficient, add Zscaler web or SaaS controls for browser upload and sanctioned SaaS governance.'],
+    ['Phase 5: Operationalization', 'Move into standard operating rhythm with exceptions, reporting, ownership labels, and API-driven automation opportunities.']
+  ];
+  return {executive, leadership, mix, concerns, notes, rollout};
+}
+
+function barHtml(label, value){
+  return `<div class="bar">
+    <div class="split-inline"><b>${label}</b><span class="muted">${value}/100</span></div>
+    <div class="barline"><span style="width:${value}%"></span></div>
+  </div>`;
+}
+function escapeHtml(str){
+  return String(str)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+
+loadLeadershipDemo();
+runAssessment();
+</script>
+</body>
+</html>
